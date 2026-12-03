@@ -1,0 +1,14 @@
+# Framework paths: owned by the upstream mindvault repository.
+# `python3 tools/upstream.py sync` makes these paths in a vault mirror upstream
+# exactly. Everything else (notes, VAULT.md, INDEX.md, views/) belongs to the vault.
+# `!pattern` excludes a path from the framework.
+CLAUDE.md
+README.md
+.gitignore
+.claude
+!.claude/settings.local.json
+!.claude/skills/my-*
+.githooks
+.mindvault/framework.txt
+templates
+tools

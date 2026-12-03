@@ -1,0 +1,5 @@
+#!/bin/sh
+# Before every push: make sure the vault runs the latest framework from
+# `upstream`. In the framework repo itself, refuse to push vault content.
+# Enabled with: git config core.hooksPath .githooks
+exec python3 "$(git rev-parse --show-toplevel)/tools/upstream.py" pre-push
