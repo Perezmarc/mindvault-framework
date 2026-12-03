@@ -9,7 +9,11 @@ The map is a tree from broad to specific:
   ideas and resources. Wikilinks between notes are drawn as cross-links.
 
 Derived layer: the HTML is generated from the knowledge layer, never edited
-by hand, and never used as a source. It is self-contained (no network).
+by hand, and never used as a source. Opened as a file it is a read-only map.
+
+With --serve it runs on http://127.0.0.1:8765 and notes can be edited in the
+page: each save writes the note, runs lint and build, commits and pushes
+(see tools/diagram_server.py).
 """
 import argparse
 import json
@@ -41,10 +45,10 @@ def clean(text: str, titles: dict) -> str:
     return re.sub(r"\s+", " ", text).strip()
 
 
-def section_items(body: str):
-    """Yield (kind, text) for bullets under `### Open decisions` and `### Concerns`."""
+def section_items(text: str):
+    """Yield (kind, text, line) for bullets under `### Open decisions` and `### Concerns`."""
     kind = None
-    for line in body.splitlines():
+    for number, line in enumerate(text.splitlines(), start=1):
         h = HEADING_RE.match(line)
         if h:
             kind = ITEM_SECTIONS.get(h.group(2).strip().lower())
@@ -52,7 +56,7 @@ def section_items(body: str):
         if kind and not TASK_RE.match(line):
             b = BULLET_RE.match(line)
             if b and b.group(1) not in {"(none)", "(none yet)"}:
-                yield kind, b.group(1)
+                yield kind, b.group(1), number
 
 
 def build_graph() -> dict:
@@ -82,17 +86,18 @@ def build_graph() -> dict:
 
     for n in sorted(notes, key=lambda n: (PRIORITY_ORDER.get(n.meta.get("priority", ""), 3), n.link)):
         m = n.meta
+        source = (ROOT / n.path).read_text(encoding="utf-8")
         add(n.link, titles[n.link], m.get("type", "note"), parent_of(n),
-            path=n.path.as_posix(), status=m.get("status", ""),
+            path=n.path.as_posix(), source=source, status=m.get("status", ""),
             priority=m.get("priority", ""), summary=m.get("summary", ""),
             next_action=m.get("next_action", ""), due=m.get("due", ""),
             updated=m.get("updated", ""))
         for i, t in enumerate(x for x in n.tasks if not x.done):
             add(f"{n.link}#t{i}", clean(t.text, titles), "waiting" if t.waiting else "task",
-                n.link, due=t.due, path=f"{n.path.as_posix()}:{t.line}")
-        for i, (kind, text) in enumerate(section_items(n.body)):
+                n.link, due=t.due, file=n.path.as_posix(), line=t.line)
+        for i, (kind, text, line) in enumerate(section_items(source)):
             add(f"{n.link}#{kind[0]}{i}", clean(text, titles), kind, n.link,
-                path=n.path.as_posix())
+                file=n.path.as_posix(), line=line)
         seen = set()
         for target in LINK_RE.findall(n.body + "\n" + "\n".join(m.values())):
             target = target.strip()
@@ -113,19 +118,36 @@ def main() -> None:
     ap.add_argument("--out", default=str(ROOT / "views" / "diagram.html"))
     ap.add_argument("--focus", default="root",
                     help="note to open on, as a link path such as projects/home-renovation")
+    ap.add_argument("--serve", action="store_true",
+                    help="serve the map on http://127.0.0.1:8765 with editing, commit and push")
+    ap.add_argument("--port", type=int, default=8765)
     args = ap.parse_args()
-    write(Path(args.out), args.focus.strip().strip("[]").removesuffix(".md"))
+    focus = args.focus.strip().strip("[]").removesuffix(".md")
+    if args.serve:
+        import diagram_server
+        diagram_server.serve(args.port, focus)
+        return
+    write(Path(args.out), focus)
 
 
-def write(out: Path, focus: str = "root") -> None:
+def render(focus: str = "root") -> str:
+    """Return (page, graph): the page with the current graph embedded."""
     graph = build_graph()
     if focus != "root" and focus not in {x["id"] for x in graph["nodes"]}:
-        sys.exit(f"diagram: no note called {focus}")
+        raise ValueError(f"diagram: no note called {focus}")
     graph["focus"] = focus
     data = json.dumps(graph, ensure_ascii=False).replace("</", "<\\/")
     template = (Path(__file__).resolve().parent / "diagram_template.html").read_text(encoding="utf-8")
+    return template.replace("/*__GRAPH__*/null", data), graph
+
+
+def write(out: Path, focus: str = "root") -> None:
+    try:
+        page, graph = render(focus)
+    except ValueError as e:
+        sys.exit(str(e))
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(template.replace("/*__GRAPH__*/null", data), encoding="utf-8")
+    out.write_text(page, encoding="utf-8")
     notes = sum(1 for x in graph["nodes"] if "updated" in x)
     shown = out.relative_to(ROOT) if out.is_relative_to(ROOT) else out
     print(f"built: {shown} ({notes} notes, {len(graph['nodes'])} nodes, {len(graph['links'])} cross-links)")

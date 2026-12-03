@@ -44,6 +44,7 @@ git push -u origin main
 
 - `python3 tools/lint.py`: check the vault against the schema.
 - `python3 tools/build.py`: regenerate `INDEX.md` and `views/` (including `views/diagram.html`, an interactive mind map).
+- `python3 tools/diagram.py --serve`: open the mind map with editing; each save is linted, built, committed and pushed.
 - `python3 tools/upstream.py sync | check | init | framework-check`: keep a vault in sync with this framework.
 
 Open a vault folder in Obsidian to browse it.
