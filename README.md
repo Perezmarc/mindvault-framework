@@ -49,7 +49,7 @@ Skills run only when you ask for the vault explicitly: you invoke the skill, or 
 | `review` | Weekly review: processes leftovers, ticks and archives finished work, merges duplicates, surfaces stale notes and old ideas, sets the week's 3 outcomes. | "weekly review", "revisa el vault" | notes, `archive/`, `views/week.md` |
 | `roadmap` | Big picture: overall direction (`areas/life-roadmap`) and a direction per area, with what is active, what drifts and what is missing. Records direction you state. | "roadmap del vault", "hacia dónde vamos según mi vault" | `views/roadmap.md`, area notes |
 | `iterate` | Goes deeper on one project, idea, area or decision. First agrees the goal (launch it, unblock next steps, clean up assumed solutions, or your own), then asks up to 3 sharp questions per round and writes the answers into the note. | "iterate the home renovation", "vamos a definir X en el vault" | that note, `journal/` |
-| `mindmap` | Interactive mind map from areas down to single tasks. `python3 tools/mindmap.py --serve` makes it editable: each save is linted, built, committed and pushed. | "mindmap", "visualize my vault" | `views/mindmap.html` |
+| `mindmap` | Interactive mind map from areas down to single tasks. `python3 tools/mindmap.py --serve` makes it editable: each save is linted, built, committed and pushed. `--export <note>` writes one branch as a self-contained HTML page to share, published as a Claude artifact when possible. | "mindmap", "visualize my vault" | `views/mindmap.html` |
 
 The full procedures are in `.claude/skills/<name>/SKILL.md`; the rules they follow are in `CLAUDE.md`.
 
@@ -69,6 +69,7 @@ Use one approach per vault: this framework (`upstream` sync) or the plugin.
 - `python3 tools/lint.py`: check the vault against the schema.
 - `python3 tools/build.py`: regenerate `INDEX.md` and `views/` (including `views/mindmap.html`, an interactive mind map).
 - `python3 tools/mindmap.py --serve`: open the mind map with editing; each save is linted, built, committed and pushed.
+- `python3 tools/mindmap.py --export projects/x --out share.html`: one branch as a self-contained HTML page to share.
 - `python3 tools/upstream.py sync | check | init | framework-check`: keep a vault in sync with this framework.
 
 Open a vault folder in Obsidian to browse it.
