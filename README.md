@@ -38,7 +38,31 @@ git push -u origin main
 
 ## Skills
 
-`dump` (capture, then `process-dump` files it), `process-dump`, `today`, `inbox`, `review`, `roadmap`, `iterate`, `diagram`. See `CLAUDE.md` ("Skills").
+Skills run only when you ask for the vault explicitly: you invoke the skill, or you say you are dictating to or asking about your vault ("te lo dicto", "mi vault", "mi mind vault"). Ordinary conversation is never saved. When it is unclear, Claude asks once whether to save it.
+
+| Skill | What it does | Say, for example | Writes |
+|---|---|---|---|
+| `dump` | Saves your text verbatim to `inbox/` and pushes it, so nothing is lost, then always runs `process-dump`. | "dump: ...", "te lo dicto: ...", "apúntalo en mi vault" | `inbox/` |
+| `process-dump` | Files every waiting dump into the right notes: splits it into pieces, translates to English, finds each piece's single home (project, area, person, idea, resource), creates or extends notes without duplicates, links initiatives, and moves the dump to `journal/`. Unclear pieces stay in `inbox/` with questions. Runs after every `dump`; you rarely call it. | "procesa el inbox del vault" | knowledge notes, `journal/` |
+| `today` | Picks at most 3 priorities for today from open tasks, due dates, blockers and worries. | "qué hago hoy según mi vault" | `views/today.md` |
+| `inbox` | Ranks every open task in tiers (now, next, later, waiting) and flags what needs attention. | "inbox del vault", "my vault tasks" | `views/inbox.md` |
+| `review` | Weekly review: processes leftovers, ticks and archives finished work, merges duplicates, surfaces stale notes and old ideas, sets the week's 3 outcomes. | "weekly review", "revisa el vault" | notes, `archive/`, `views/week.md` |
+| `roadmap` | Big picture: overall direction (`areas/life-roadmap`) and a direction per area, with what is active, what drifts and what is missing. Records direction you state. | "roadmap del vault", "hacia dónde vamos según mi vault" | `views/roadmap.md`, area notes |
+| `iterate` | Goes deeper on one project, idea, area or decision. First agrees the goal (launch it, unblock next steps, clean up assumed solutions, or your own), then asks up to 3 sharp questions per round and writes the answers into the note. | "iterate the home renovation", "vamos a definir X en el vault" | that note, `journal/` |
+| `diagram` | Interactive mind map from areas down to single tasks. `python3 tools/diagram.py --serve` makes it editable: each save is linted, built, committed and pushed. | "diagram", "visualize my vault" | `views/diagram.html` |
+
+The full procedures are in `.claude/skills/<name>/SKILL.md`; the rules they follow are in `CLAUDE.md`.
+
+## Plugin alternative
+
+The same skills also ship as a Claude Code plugin: [mindvault-plugin](https://github.com/Perezmarc/mindvault-plugin). With the plugin, the skills and rules come from the plugin instead of being copied into each vault, so a vault can hold only notes.
+
+```
+/plugin marketplace add Perezmarc/mindvault-plugin
+/plugin install mindvault@mindvault
+```
+
+Use one approach per vault: this framework (`upstream` sync) or the plugin.
 
 ## Tools
 
