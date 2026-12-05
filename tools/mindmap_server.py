@@ -1,6 +1,6 @@
 """Local server for the mind map: browse the vault and edit notes in place.
 
-Start it from the vault root:  python3 tools/diagram.py --serve
+Start it from the vault root:  python3 tools/mindmap.py --serve
 
 Every save follows the session protocol in CLAUDE.md, one step at a time, and
 the page shows each step while it runs:
@@ -8,7 +8,7 @@ the page shows each step while it runs:
   pull  -> git pull --rebase --autostash (skipped quietly when offline)
   write -> the note, with `updated` set to today
   check -> tools/lint.py; a save that adds lint errors is rolled back
-  build -> tools/build.py (INDEX.md, views/, diagram.html)
+  build -> tools/build.py (INDEX.md, views/, mindmap.html)
   commit-> git commit -m "edit: <note title>"
   push  -> git push (on rejection: pull --rebase once, push again)
 
@@ -29,7 +29,7 @@ from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import diagram  # noqa: E402
+import mindmap  # noqa: E402
 from vault import KNOWLEDGE_DIRS, ROOT, parse_frontmatter  # noqa: E402
 
 SAVE_LOCK = threading.Lock()  # one save pipeline at a time
@@ -145,9 +145,9 @@ class Handler(BaseHTTPRequestHandler):
         if url.path == "/":
             focus = parse_qs(url.query).get("focus", [self.focus])[0]
             try:
-                page, _ = diagram.render(focus)
+                page, _ = mindmap.render(focus)
             except ValueError:
-                page, _ = diagram.render("root")
+                page, _ = mindmap.render("root")
             return self.send(200, page, "text/html")
         if not self.same_origin():
             return self.send(403, {"error": "forbidden"})
@@ -155,7 +155,7 @@ class Handler(BaseHTTPRequestHandler):
             branch = run("git", "rev-parse", "--abbrev-ref", "HEAD").stdout.strip()
             return self.send(200, {"ok": True, "branch": branch})
         if url.path == "/api/graph":
-            return self.send(200, diagram.render("root")[1])
+            return self.send(200, mindmap.render("root")[1])
         if url.path.startswith("/api/job/"):
             job = JOBS.get(url.path.rsplit("/", 1)[-1])
             return self.send(200 if job else 404, job or {"error": "unknown job"})

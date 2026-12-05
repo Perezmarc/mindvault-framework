@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Generate views/diagram.html: an interactive, navigable map of the vault.
+"""Generate views/mindmap.html: an interactive, navigable map of the vault.
 
-Usage (from the vault root):  python3 tools/diagram.py [--out PATH]
+Usage (from the vault root):  python3 tools/mindmap.py [--out PATH]
 
 The map is a tree from broad to specific:
   My mind -> areas -> projects -> decision sub-notes -> open items
@@ -13,7 +13,7 @@ by hand, and never used as a source. Opened as a file it is a read-only map.
 
 With --serve it runs on http://127.0.0.1:8765 and notes can be edited in the
 page: each save writes the note, runs lint and build, commits and pushes
-(see tools/diagram_server.py).
+(see tools/mindmap_server.py).
 """
 import argparse
 import json
@@ -115,7 +115,7 @@ def build_graph() -> dict:
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--out", default=str(ROOT / "views" / "diagram.html"))
+    ap.add_argument("--out", default=str(ROOT / "views" / "mindmap.html"))
     ap.add_argument("--focus", default="root",
                     help="note to open on, as a link path such as projects/home-renovation")
     ap.add_argument("--serve", action="store_true",
@@ -124,8 +124,8 @@ def main() -> None:
     args = ap.parse_args()
     focus = args.focus.strip().strip("[]").removesuffix(".md")
     if args.serve:
-        import diagram_server
-        diagram_server.serve(args.port, focus)
+        import mindmap_server
+        mindmap_server.serve(args.port, focus)
         return
     write(Path(args.out), focus)
 
@@ -134,10 +134,10 @@ def render(focus: str = "root") -> str:
     """Return (page, graph): the page with the current graph embedded."""
     graph = build_graph()
     if focus != "root" and focus not in {x["id"] for x in graph["nodes"]}:
-        raise ValueError(f"diagram: no note called {focus}")
+        raise ValueError(f"mindmap: no note called {focus}")
     graph["focus"] = focus
     data = json.dumps(graph, ensure_ascii=False).replace("</", "<\\/")
-    template = (Path(__file__).resolve().parent / "diagram_template.html").read_text(encoding="utf-8")
+    template = (Path(__file__).resolve().parent / "mindmap_template.html").read_text(encoding="utf-8")
     return template.replace("/*__GRAPH__*/null", data), graph
 
 

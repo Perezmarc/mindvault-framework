@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mind</title>
-<!-- Template for tools/diagram.py. Generated copies: views/diagram.html, or live via --serve. -->
+<!-- Template for tools/mindmap.py. Generated copies: views/mindmap.html, or live via --serve. -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400&display=swap" rel="stylesheet">
@@ -439,7 +439,7 @@ function renderPanel() {
   if (!state.editing && n.path === undefined && n.children.length && !ITEMS.has(n.kind))
     body += `<div class="children">${n.children.map(c => `<button data-id="${esc(c.id)}"><span>${esc(c.label)}</span><span>${esc(KIND[c.kind] || "")}</span></button>`).join("")}</div>`;
   if (!state.writable && note?.path && !state.editing)
-    body += `<p class="readonly">Read-only copy. To edit, run <code>python3 tools/diagram.py --serve</code> in the vault.</p>`;
+    body += `<p class="readonly">Read-only copy. To edit, run <code>python3 tools/mindmap.py --serve</code> in the vault.</p>`;
   panel.innerHTML = head + `<div class="panel-body">${body}</div>`;
   if (state.editing && note) {
     const ed = $("editor");

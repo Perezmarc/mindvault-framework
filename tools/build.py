@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Regenerate the derived layer: INDEX.md, views/tasks.md, views/waiting.md
-and views/diagram.html (via tools/diagram.py).
+and views/mindmap.html (via tools/mindmap.py).
 
 Usage (from the vault root):  python3 tools/build.py
 
@@ -103,8 +103,8 @@ def main() -> None:
     (ROOT / "views/tasks.md").write_text(build_tasks(all_notes, waiting=False), encoding="utf-8")
     (ROOT / "views/waiting.md").write_text(build_tasks(all_notes, waiting=True), encoding="utf-8")
     print(f"built: INDEX.md ({len(all_notes)} notes), views/tasks.md, views/waiting.md")
-    import diagram  # keeps views/diagram.html in step with the notes
-    diagram.write(ROOT / "views" / "diagram.html")
+    import mindmap  # keeps views/mindmap.html in step with the notes
+    mindmap.write(ROOT / "views" / "mindmap.html")
 
 
 if __name__ == "__main__":
