@@ -1,11 +1,19 @@
 ---
 name: dump
-description: Use when the owner dumps thoughts, tasks, ideas, problems, worries or decisions, in any language ("dump", "mind dump", "note this", "apunta esto"). Saves their text verbatim to inbox/, pushes, then always runs process-dump to file it into the right notes.
+description: Saves text to the owner's mindvault ONLY when they explicitly ask for it: they invoke the dump skill (/dump), or they say they are dictating to or saving in their vault ("te lo dicto", "te dicto", "para mi vault", "mi mind vault", "guárdalo en el vault", "dump:"). Never use it for ordinary conversation, questions or requests, even when they contain tasks or ideas. Saves the text verbatim to inbox/, pushes, then always runs process-dump to file it.
 ---
 
 # dump: capture first, then always process
 
 `dump` has two parts and always runs both: capture the raw text safely, then hand over to `process-dump`, which structures it. Capture comes first and is pushed on its own, so a thought is never lost if processing fails. The rules for the raw layer live in `CLAUDE.md` ("Layers", "File naming"). Follow every step.
+
+## 0. Only when asked
+
+Run this skill only when the owner clearly wants something saved in their vault: they invoked `dump`, or they said they are dictating to it or saving to it ("te lo dicto", "te dicto que...", "apúntalo en mi vault", "mi mind vault", "dump: ..."). Voice transcripts may write "vault" as "volt" or "bolt": treat those the same.
+
+Everything else is ordinary conversation, even if it mentions tasks, ideas or worries: answer it and save nothing. If it is unclear whether the owner wants it saved, ask once ("¿Lo guardo en tu vault?", in their language) and save only on a yes.
+
+## Steps
 
 1. `git pull --rebase`. If the repo is not cloned in this session yet, attach the vault repository (see `VAULT.md`) and clone it first.
 2. Take the owner's text exactly as they wrote it: same language, wording, typos and line breaks. Strip only the trigger word itself ("dump:", "apunta esto:"). If the message holds several unrelated thoughts, keep them in one file; `process-dump` splits them.

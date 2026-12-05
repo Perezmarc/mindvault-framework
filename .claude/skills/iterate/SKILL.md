@@ -1,6 +1,6 @@
 ---
 name: iterate
-description: Use when the owner wants to go deeper on one initiative, project, idea, area or decision ("iterate", "let's define X", "help me think through X", "ask me questions about X"). Starts by agreeing the goal of the iteration, asks a few sharp questions per round, writes the answers into the note, then pushes.
+description: Use when the owner explicitly asks to go deeper on one initiative that lives in their mindvault and save the answers there ("iterate X", "vamos a definir X en el vault"). Starts by agreeing the goal of the iteration, asks a few sharp questions per round, writes the answers into the note, then pushes. Never writes to the vault from ordinary conversation.
 ---
 
 # iterate: sharpen one initiative through questions

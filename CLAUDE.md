@@ -208,7 +208,9 @@ The structure is meant to change. Keep it consistent:
 
 ## Skills
 
-- `dump`: capture a thought verbatim in `inbox/`, then always run `process-dump` (`.claude/skills/dump/SKILL.md`)
+Skills run only on an explicit vault request: the owner invokes the skill, or says they are dictating to or asking about their vault ("te lo dicto", "mi vault", "mi mind vault"; dictation may write "volt" or "bolt"). Ordinary conversation is never saved, even when it contains tasks or ideas. When unsure, ask once whether to save it in the vault.
+
+- `dump`: capture a thought verbatim in `inbox/`, then always run `process-dump`. Only on explicit request; ordinary conversation is never saved (`.claude/skills/dump/SKILL.md`)
 - `process-dump`: file every new dump in `inbox/` into the right notes; called by `dump`, rarely by hand (`.claude/skills/process-dump/SKILL.md`)
 - `today`: write `views/today.md` with at most 3 priorities (`.claude/skills/today/SKILL.md`)
 - `inbox`: write `views/inbox.md` with every open task ranked in tiers (`.claude/skills/inbox/SKILL.md`)
@@ -228,6 +230,7 @@ The structure is meant to change. Keep it consistent:
 
 Newest first.
 
+- 2026-12-05: Skills trigger only on explicit vault requests; `dump` never saves ordinary conversation and asks when unsure.
 - 2026-12-03: `diagram` redesigned as a minimal mind map; `python3 tools/diagram.py --serve` (`tools/diagram_server.py`) edits notes from the map, and every save runs the after-change protocol and commits as `edit:`.
 - 2026-12-03: `iterate` starts by setting the goal of the iteration (launch, unblock next steps, clean up assumed solutions, or other), adds an "Assumed solutions" gap, and stops when the goal is reached.
 - 2026-12-03: v2, framework and vaults. This repository becomes the public framework (no notes); each person's vault is a private repository with the framework as `upstream`. Added `VAULT.md`, `.mindvault/framework.txt`, `tools/upstream.py` (sync, check, init, framework-check), `.githooks/pre-push`, `.claude/settings.json`. Skills: `dump` now captures and then always runs `process-dump`; added `process-dump`, `inbox`, `roadmap` (with `views/roadmap.md` and a `**Direction:**` line per area), `iterate`, and `diagram` (`tools/diagram.py`, `views/diagram.html`, built by `tools/build.py`).

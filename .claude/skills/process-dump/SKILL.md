@@ -1,6 +1,6 @@
 ---
 name: process-dump
-description: Runs automatically at the end of every dump. Use it directly only when the owner asks to process or tidy their inbox ("process dump", "process my inbox", "procesa el inbox"). Files every new dump in inbox/ into the right notes without duplicates, then pushes.
+description: Files the raw dumps in the vault inbox/ into notes. Run it only right after the dump skill, or when the owner explicitly asks to process their vault inbox ("procesa el inbox del vault", "process my vault dumps"). Never trigger it from ordinary conversation.
 ---
 
 # process-dump: turn raw dumps into structured, deduplicated notes
