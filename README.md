@@ -77,3 +77,7 @@ Open a vault folder in Obsidian to browse it.
 ## Changing the framework
 
 Make the change here, never inside a vault. Update `CLAUDE.md`, `templates/` and `tools/lint.py` together, and add a line to the changelog in `CLAUDE.md`. Every vault picks the change up on its next push.
+
+## License
+
+[MIT](LICENSE).
